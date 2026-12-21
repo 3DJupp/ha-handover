@@ -1,0 +1,21 @@
+# Changelog
+
+## 0.2.0
+
+- Works for any home: device facts come from Home Assistant itself.
+- German and English.
+- Questionnaire as a form. It starts empty, nothing invented is printed.
+- Review page to hide or correct rooms, devices and automations.
+- Preview before saving.
+- The secret filter now covers the questionnaire as well.
+- The sale folder no longer contains resident names from the questionnaire.
+- Fixed: the add-on could not be built from the repository.
+- Fixed: rooms without a floor and devices without a room were missing.
+- Fixed: the list of apps stayed empty and showed updates that did not exist.
+
+Questionnaires from the 0.1 prototype have a different structure and are not
+imported. The old file is left untouched.
+
+## 0.1.0
+
+- Prototype.

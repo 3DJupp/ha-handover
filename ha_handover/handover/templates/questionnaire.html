@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% macro field(section, name, kind, value, label) %}
+{% if kind == "check" %}<label><input type="checkbox" name="{{ name }}" {% if value %}checked{% endif %}> {{ label }}</label>
+{% else %}<label>{{ label }}
+{% if kind == "long" %}<textarea name="{{ name }}">
+{{ value }}</textarea>
+{% elif kind == "lines" %}<textarea name="{{ name }}">
+{{ value | join("\n") }}</textarea>
+{% elif kind == "offline" %}<select name="{{ name }}"><option value=""></option>{% for o in offline %}<option value="{{ o }}" {% if o == value %}selected{% endif %}>{{ t("offline." ~ o) }}</option>{% endfor %}</select>
+{% elif kind == "language" %}<select name="{{ name }}"><option value="auto">{{ t("ui.auto_language") }}</option>{% for k, v in languages.items() %}<option value="{{ k }}" {% if k == value %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+{% else %}<input type="text" name="{{ name }}" value="{{ value }}" autocomplete="off">{% endif %}</label>{% endif %}
+{% endmacro %}
+{% macro row(section, i, fields, r) %}<div class="row">
+{% for f, kind in fields.items() %}{{ field(section, section ~ "-" ~ i ~ "-" ~ f, kind, r.get(f) or ([] if kind == "lines" else ""), t("form." ~ section ~ "." ~ f)) }}{% endfor %}
+<div><button type="button" data-remove>{{ t("ui.remove") }}</button></div></div>{% endmacro %}
+{% block body %}
+<h1>{{ t("ui.step1") }}</h1>
+<p><strong>{{ t("ui.never_passwords") }}</strong></p>
+{% if fresh %}<p class="quiet">{{ t("ui.prefilled") }}</p>{% endif %}
+<form method="post" action="questionnaire">
+{% for section, (kind, fields, _) in schema.items() %}
+<section class="card"><h2>{{ t("form." ~ section ~ ".title") }}</h2><p class="quiet">{{ t("form." ~ section ~ ".help") }}</p>
+{% if kind == "lines" %}<textarea name="{{ section }}" aria-label="{{ t("form." ~ section ~ ".title") }}">
+{{ a[section] | join("\n") }}</textarea>
+{% elif kind == "fields" %}<div class="row">{% for f, k in fields.items() %}{{ field(section, section ~ "-" ~ f, k, a[section][f], t("form." ~ section ~ "." ~ f)) }}{% endfor %}</div>
+{% else %}<div data-rows>{% for r in a[section] %}{{ row(section, loop.index, fields, r) }}{% endfor %}</div>
+<template>{{ row(section, "NEW", fields, {}) }}</template>
+<button type="button" data-add>{{ t("ui.add") }}</button>{% endif %}
+</section>
+{% endfor %}
+<div class="bar"><button class="main">{{ t("ui.save") }}</button><a class="btn" href="{{ base }}">{{ t("ui.back") }}</a></div>
+</form>
+<script>
+  let next = 1000;
+  document.addEventListener("click", e => {
+    if (e.target.matches("[data-remove]")) e.target.closest(".row").remove();
+    if (e.target.matches("[data-add]")) {
+      const card = e.target.closest(".card"), rows = card.querySelector("[data-rows]");
+      const row = card.querySelector("template").content.firstElementChild.cloneNode(true);
+      const id = next++;
+      row.querySelectorAll("[name]").forEach(x => x.name = x.name.replace("-NEW-", `-${id}-`));
+      rows.append(row); row.querySelector("input,textarea").focus();
+    }
+  });
+</script>
+{% endblock %}

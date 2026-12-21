@@ -1,0 +1,53 @@
+# Questionnaire for the command line. In the add-on, a form replaces this file.
+# Write only WHERE passwords are, never the passwords. All values are invented.
+
+house:
+  name: Haus Lindenweg
+  summary: Lichtschalter und Heizung gehen auch ohne Server.
+  storage: Ordner „Haus“ im Arbeitszimmer
+  renew: jedes halbe Jahr
+contacts:
+- role: Kennt das Smarthome
+  name: Alex Beispiel
+  phone: 0170 0000001
+  purpose: Server und Automationen
+  sale: false
+- role: Elektrofirma
+  name: Elektro Muster
+  phone: 0211 000000
+  purpose: Sicherungen
+  sale: true
+emergency_steps:
+- Lichtschalter normal benutzen.
+- Alex Beispiel anrufen.
+locations:
+- what: Server
+  where: Abstellraum, Regal links
+- what: Hauptwasserhahn
+  where: Keller
+outages:
+- case: Stromausfall
+  effects: Server startet danach von selbst.
+  steps:
+  - 15 Minuten warten.
+controls:
+- where: Wohnzimmer
+  what: Taster für den Rollladen
+  offline: 'yes'
+access:
+- what: Home Assistant
+  where: Passwortmanager, Ordner „Haus“
+server:
+- what: Installation
+  value: Home Assistant OS auf einem Mini-PC
+teardown_general:
+- Backup erstellen.
+- Server ausschalten.
+teardown_sale:
+- Hue Bridge zurücksetzen.
+- Hersteller-Konten löschen.
+subscriptions:
+- service: Google Drive
+  purpose: Backups
+  term: monatlich
+  cancel: nach dem letzten Backup

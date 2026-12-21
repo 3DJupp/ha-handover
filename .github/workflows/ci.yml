@@ -1,0 +1,41 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0
+      - run: pip install -r ha_handover/requirements.txt pytest pytest-aiohttp
+      - run: python -m pytest -q
+  build:
+    strategy:
+      matrix:
+        include:
+          - {runner: ubuntu-latest, arch: amd64}
+          - {runner: ubuntu-24.04-arm, arch: aarch64}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t handover --build-arg BUILD_ARCH=${{ matrix.arch }} --build-arg BUILD_VERSION=test ha_handover
+      - name: Create a PDF in the image
+        run: |
+          docker run --rm --entrypoint python3 -v "$PWD/examples:/examples:ro" handover \
+            -m handover --raw /examples/demo-home.json --answers /examples/answers.example.yaml --out /tmp/x.html --pdf
+      - name: Start it like Home Assistant does
+        run: |
+          docker run -d --name app -e SUPERVISOR_TOKEN=test handover
+          sleep 10
+          docker logs app
+          # 403 proves that it runs and that only Ingress may enter
+          docker exec app python3 -c "
+          import urllib.request, urllib.error
+          try: urllib.request.urlopen('http://127.0.0.1:8099/')
+          except urllib.error.HTTPError as e: assert e.code == 403, e
+          else: raise SystemExit('open to everyone')"

@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block body %}
+<h1>{{ t("ui.title") }}</h1><p>{{ t("ui.intro") }}</p>
+{% if filtered %}<div class="error" role="alert">{{ t("ui.filtered", n=filtered) }}</div>{% endif %}
+<section class="card"><h2>{{ t("ui.step1") }}</h2>
+  <p class="quiet">{{ t("ui.step1_text") }} <strong>{{ t("ui.open_items", n=open) if open else t("ui.complete") }}</strong></p>
+  <a class="btn main" href="questionnaire">{{ t("ui.edit") }}</a></section>
+<section class="card"><h2>{{ t("ui.step2") }}</h2><p class="quiet">{{ t("ui.step2_text") }}</p>
+  <a class="btn" href="review">{{ t("ui.check") }}</a></section>
+<section class="card"><h2>{{ t("ui.step3") }}</h2><p class="quiet">{{ t("ui.step3_text") }}</p>
+  {% for r in roles %}<div class="line"><div><strong>{{ t("roles." ~ r ~ ".title") }}</strong><br><span class="quiet">{{ t("roles." ~ r ~ ".subtitle") }}</span></div>
+    <a class="btn" href="preview/{{ r }}" aria-label="{{ t("ui.preview") }}: {{ t("roles." ~ r ~ ".title") }}">{{ t("ui.preview") }}</a></div>{% endfor %}</section>
+<section class="card"><h2>{{ t("ui.files") }}</h2>
+  {% for f in files %}<div class="line"><div>{{ t("roles." ~ f.role ~ ".title") }}<br><span class="quiet">{{ f.date }}</span></div>
+    <span><a class="btn" href="files/{{ f.name }}" target="_blank">{{ t("ui.view") }}</a>
+    {% if f.pdf %}<a class="btn" href="files/{{ f.name | replace(".html", ".pdf") }}" target="_blank">PDF</a>{% endif %}
+    <form method="post" action="delete/{{ f.name }}"><button>{{ t("ui.delete") }}</button></form></span></div>
+  {% else %}<p class="quiet">{{ t("ui.no_files") }}</p>{% endfor %}
+  {% if files %}<p class="quiet">{{ t("ui.files_note") }}</p>{% endif %}</section>
+{% endblock %}

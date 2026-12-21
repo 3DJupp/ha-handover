@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block body %}
+<h1>{{ t("ui.step2") }}</h1><p>{{ t("ui.step2_text") }}</p>
+<form method="post" action="review">
+<section class="card"><h2>{{ t("ui.rooms") }}</h2>
+{% for f in s.floors %}{% for room in f.areas if room.id %}
+<div class="line"><span>{{ room.name }} <span class="quiet">{{ f.name }}</span></span>
+<input type="hidden" name="seen_areas" value="{{ room.id }}">
+<label><input type="checkbox" name="hide_areas" value="{{ room.id }}" {% if room.id in r.hidden_areas %}checked{% endif %}> {{ t("ui.hide") }}</label></div>
+{% endfor %}{% endfor %}</section>
+<section class="card"><h2>{{ t("ui.devices") }}</h2>
+{% for f in s.floors %}{% for room in f.areas if room.devices %}
+<details><summary>{{ room.name or f.name }} ({{ room.devices | length }})</summary>
+{% for d in room.devices %}{% set fix = r.offline.get(d.id) or {} %}
+<div class="row"><div>{{ d.name }}<br><span class="quiet">{{ d.maker }}</span><input type="hidden" name="seen_devices" value="{{ d.id }}"></div>
+<label>{{ t("doc.offline") }}<select name="state:{{ d.id }}"><option value="">{{ t("ui.auto", x=d.auto) }}</option>{% for o in offline %}<option value="{{ o }}" {% if fix.get("state") == o %}selected{% endif %}>{{ t("offline." ~ o) }}</option>{% endfor %}</select></label>
+<label>{{ t("ui.note") }}<input type="text" name="note:{{ d.id }}" value="{{ fix.get("note", "") }}"></label>
+<label><input type="checkbox" name="hide_devices" value="{{ d.id }}" {% if d.id in r.hidden_devices %}checked{% endif %}> {{ t("ui.hide") }}</label></div>
+{% endfor %}</details>
+{% endfor %}{% endfor %}</section>
+<section class="card"><h2>{{ t("ui.automations") }}</h2>
+{% for x in s.automations %}
+<div class="line"><div>{{ x.name }}<br><span class="quiet">{{ x.summary }}</span><input type="hidden" name="seen_automations" value="{{ x.id }}">{% if x.labelled %}<input type="hidden" name="labelled" value="{{ x.id }}">{% endif %}</div>
+<label><input type="checkbox" name="important" value="{{ x.id }}" {% if x.important %}checked{% endif %}> {{ t("ui.important") }}</label>
+<label><input type="checkbox" name="hide_automations" value="{{ x.id }}" {% if x.id in r.hidden_automations %}checked{% endif %}> {{ t("ui.hide") }}</label></div>
+{% else %}<p class="quiet">{{ t("doc.no_autos") }}</p>{% endfor %}</section>
+<div class="bar"><button class="main">{{ t("ui.save") }}</button><a class="btn" href="{{ base }}">{{ t("ui.back") }}</a></div>
+</form>
+{% endblock %}

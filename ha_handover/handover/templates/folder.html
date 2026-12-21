@@ -1,0 +1,187 @@
+{% macro todo() %}<span class="todo">{{ t("doc.todo") }}</span>{% endmacro %}
+{% macro val(x) %}{% if x %}{{ x }}{% else %}{{ todo() }}{% endif %}{% endmacro %}
+{% macro steps(xs) %}{% if xs %}<ol class="steps">{% for x in xs %}<li>{{ x }}</li>{% endfor %}</ol>{% else %}<p>{{ todo() }}</p>{% endif %}{% endmacro %}
+<!doctype html>
+<html lang="{{ t.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>{{ t("roles." ~ role ~ ".title") }}</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm;
+    @bottom-left { content: string(foot); font: 8pt sans-serif; color: #666; }
+    @bottom-right { content: "{{ t("doc.page") }} " counter(page) " {{ t("doc.of") }} " counter(pages); font: 8pt sans-serif; color: #666; } }
+  :root { --ink:#1d1d1f; --quiet:#5f6368; --rule:#d9d9de; --accent:#1f6feb; --warn:#b54708; --tint:#f3f5f9; }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.45 "Inter","Segoe UI","DejaVu Sans",system-ui,sans-serif; color: var(--ink); background:#fff; margin: 0 auto; max-width: 820px; padding: 24px; overflow-wrap: anywhere; }
+  @media print { body { padding: 0; max-width: none; } }
+  h1 { font-size: 22pt; margin: 0 0 4px; }
+  h2 { font-size: 14pt; margin: 28px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--ink); break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; break-after: avoid; }
+  h4 { font-size: 10.5pt; margin: 12px 0 4px; break-after: avoid; }
+  p { margin: 4px 0 8px; }
+  .sub { color: var(--quiet); margin: 0 0 12px; }
+  .meta { font-size:9pt; color:var(--quiet); border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); padding:6px 0; margin: 10px 0 16px; }
+  .foot { string-set: foot content(); }
+  .notice { background: var(--tint); border-left: 4px solid var(--accent); padding: 8px 12px; margin: 10px 0; font-size: 9.5pt; }
+  .warn { border-left-color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.5pt; table-layout: fixed; }
+  th { text-align: left; font-weight: 600; border-bottom: 1.5px solid var(--ink); padding: 4px 6px; }
+  td { border-bottom: 1px solid var(--rule); padding: 4px 6px; vertical-align: top; }
+  tr { break-inside: avoid; }
+  .small { font-size: 8.8pt; color: var(--quiet); }
+  .todo { display:inline-block; min-width: 45%; border-bottom: 1px dotted var(--warn); color: var(--warn); font-size: 8.5pt; }
+  .tag { display:inline-block; font-size:8pt; font-weight:600; padding:1px 6px; border-radius:8px; background:#eee; color:#555; margin-left:6px; }
+  .auto { border:1px solid var(--rule); border-radius:8px; padding:8px 12px; margin:8px 0; break-inside: avoid; }
+  .auto .name { font-weight:600; }
+  .auto ul { margin: 4px 0 0 0; padding-left: 18px; }
+  .lbl { color: var(--quiet); font-size: 8.8pt; font-weight: 600; }
+  ol.steps li { margin: 4px 0; }
+  .box { border:1.5px solid var(--ink); border-radius:8px; padding:10px 12px; margin: 0 0 12px; break-inside: avoid; }
+  .box h3 { margin-top: 0; }
+  .toc { columns: 2; font-size: 9.5pt; padding-left: 18px; }
+  #glance + .chapter { break-before: page; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ t("roles." ~ role ~ ".title") }}</h1>
+  <p class="sub">{% if a.house.name %}{{ a.house.name }} · {% endif %}{{ t("roles." ~ role ~ ".subtitle") }}</p>
+  <div class="meta"><span class="foot">{{ t("roles." ~ role ~ ".title") }} · {{ t("doc.as_of") }} {{ s.generated }}</span><br>
+    {{ t("doc.counts", areas=s.counts.areas, devices=s.counts.devices, automations=s.counts.automations) }}</div>
+  <div class="notice">{{ t("doc.notice") }}
+    {% if role != "sale" %}
+    {% if a.house.storage %}<br>{{ t("doc.storage") }}: {{ a.house.storage }}{% endif %}
+    {% if a.house.renew %}<br>{{ t("doc.renew") }}: {{ a.house.renew }}{% endif %}
+    {% endif %}
+  </div>
+</header>
+<nav><h3>{{ t("doc.contents") }}</h3>
+  <ol class="toc">{% for c in chapters %}<li>{{ t("chapters." ~ c) }}</li>{% endfor %}</ol></nav>
+
+{% for c in chapters %}
+<section class="chapter" id="{{ c }}">
+<h2>{{ loop.index }}. {{ t("chapters." ~ c) }}</h2>
+
+{% if c == "glance" %}
+  <div class="box"><h3>{{ t("doc.summary") }}</h3>
+    <p>{{ val(a.house.summary) }}</p>
+    {% set n = s.automations | selectattr("important") | list | length %}
+    {% if n and "automations" in chapters %}<p class="small">{{ t("doc.critical_count", n=n) }}</p>{% endif %}
+  </div>
+  <div class="box"><h3>{{ t("doc.nothing_works") }}</h3>{{ steps(a.emergency_steps) }}</div>
+  <div class="box"><h3>{{ t("doc.who") }}</h3>
+    {% if a.contacts %}<table>{% for k in a.contacts %}
+      <tr><td><strong>{{ k.role or k.name }}</strong>{% if k.purpose %}<br><span class="small">{{ k.purpose }}</span>{% endif %}</td>
+      <td>{{ val(k.name) }}<br>{{ val(k.phone) }}</td></tr>{% endfor %}</table>
+    {% else %}<p>{{ todo() }}</p>{% endif %}</div>
+  <div class="box"><h3>{{ t("doc.where") }}</h3>
+    {% if a.locations %}<table>{% for x in a.locations %}<tr><td><strong>{{ x.what }}</strong></td><td>{{ val(x.where) }}</td></tr>{% endfor %}</table>
+    {% else %}<p>{{ todo() }}</p>{% endif %}</div>
+
+{% elif c == "outage" %}
+  {% for x in a.outages %}
+  <h3>{{ x.case }}</h3>
+  {% if x.effects %}<p><span class="lbl">{{ t("doc.effects") }}</span><br>{{ x.effects }}</p>{% endif %}
+  <p class="lbl">{{ t("doc.steps") }}</p>{{ steps(x.steps) }}
+  {% else %}<p class="notice warn">{{ t("doc.empty") }}</p>{% endfor %}
+
+{% elif c == "rooms" %}
+  <p>{{ t("doc.rooms_intro") }}</p>
+  {% if not s.counts.devices %}<p>{{ t("doc.no_devices") }}</p>{% endif %}
+  {% for f in s.floors if f.areas | selectattr("devices") | list %}
+    {% if f.name %}<h3>{{ f.name }}</h3>{% endif %}
+    {% for room in f.areas if room.devices %}
+    <h4>{{ room.name }} <span class="small">{% if room.name %}· {% endif %}{{ t("doc.devices_n", n=room.devices | length) }}</span></h4>
+    <table>
+      <thead><tr><th style="width:28%">{{ t("doc.device") }}</th><th style="width:22%">{{ t("doc.maker") }}</th><th style="width:20%">{{ t("doc.link") }}</th><th>{{ t("doc.offline") }}</th></tr></thead>
+      {% for d in room.devices %}<tr><td>{{ d.name }}</td><td class="small">{{ d.maker }}</td><td class="small">{{ d.link }}</td><td class="small">{{ d.offline }}</td></tr>{% endfor %}
+    </table>
+    {% endfor %}
+  {% endfor %}
+
+{% elif c == "automations" %}
+  <p>{{ t("doc.autos_intro") }}</p>
+  {% for title, items in [(t("doc.critical"), s.automations | selectattr("important") | list), (t("doc.other_autos"), s.automations | rejectattr("important") | list)] if items %}
+  <h3>{{ title }}</h3>
+  {% for x in items %}
+  <div class="auto">
+    <div class="name">{{ x.name }}{% if x.area %} <span class="small">· {{ x.area }}</span>{% endif %}{% if not x.enabled %}<span class="tag">{{ t("doc.disabled") }}</span>{% endif %}</div>
+    <p>{{ x.summary }}</p>
+    <ul>
+      {% if x.when %}<li><span class="lbl">{{ t("doc.when") }}:</span> {{ x.when | join("; ") }}</li>{% endif %}
+      {% if x.only_if and role == "technical" %}<li><span class="lbl">{{ t("doc.only_if") }}:</span> {{ x.only_if | join("; ") }}</li>{% endif %}
+      {% if x.does %}<li><span class="lbl">{{ t("doc.does") }}:</span> {{ x.does | join("; ") }}</li>{% endif %}
+      {% if role == "technical" %}<li class="small">{{ x.ref }}</li>{% endif %}
+    </ul>
+  </div>
+  {% endfor %}
+  {% endfor %}
+  {% if not s.automations %}<p>{{ t("doc.no_autos") }}</p>{% endif %}
+
+{% elif c == "manual" %}
+  <h3>{{ t("doc.controls") }}</h3>
+  {% if a.controls %}<table>
+    <thead><tr><th style="width:30%">{{ t("form.controls.where") }}</th><th>{{ t("form.controls.what") }}</th><th style="width:24%">{{ t("doc.offline") }}</th></tr></thead>
+    {% for x in a.controls %}<tr><td>{{ x.where }}</td><td>{{ val(x.what) }}</td><td>{{ t("offline." ~ (x.offline or "unknown")) }}</td></tr>{% endfor %}
+  </table>{% else %}<p>{{ t("doc.empty") }}</p>{% endif %}
+  {% set groups = {} %}
+  {% for f in s.floors %}{% for room in f.areas %}{% for d in room.devices %}
+    {% set key = (d.link, d.offline) %}{% set _ = groups.update({key: groups.get(key, 0) + 1}) %}
+  {% endfor %}{% endfor %}{% endfor %}
+  {% if groups %}
+  <h3>{{ t("doc.works_on") }}</h3>
+  <table>
+    <thead><tr><th style="width:34%">{{ t("doc.link") }}</th><th style="width:14%">{{ t("doc.number") }}</th><th>{{ t("doc.offline") }}</th></tr></thead>
+    {% for key, n in groups | dictsort(by="value", reverse=true) %}<tr><td>{{ key[0] }}</td><td>{{ n }}</td><td class="small">{{ key[1] }}</td></tr>{% endfor %}
+  </table>{% endif %}
+
+{% elif c == "access" %}
+  <div class="notice">{{ t("doc.access_notice") }}</div>
+  {% if a.access %}<table>
+    {% for x in a.access %}<tr><td style="width:34%"><strong>{{ x.what }}</strong></td><td>{{ val(x.where) }}</td></tr>{% endfor %}
+  </table>{% else %}<p class="notice warn">{{ t("doc.empty") }}</p>{% endif %}
+  <h3>{{ t("doc.backups") }}</h3>
+  <table>
+    <tr><td style="width:34%">{{ t("doc.last_backup") }}</td><td>{{ s.backup.last or t("doc.none") }}{% if s.backup.size_gb %} ({{ s.backup.size_gb }} GB){% endif %}</td></tr>
+    <tr><td>{{ t("doc.next_backup") }}</td><td>{{ s.backup.next or t("doc.none") }}</td></tr>
+    {% if s.backup.count %}
+    <tr><td>{{ t("doc.stored_at") }}</td><td>{{ s.backup.locations | join(", ") }}</td></tr>
+    <tr><td>{{ t("doc.encrypted") }}</td><td>{{ t("doc.encrypted_yes") if s.backup.encrypted else t("doc.encrypted_no") }}</td></tr>
+    <tr><td>{{ t("doc.backup_count") }}</td><td>{{ s.backup.count }}</td></tr>
+    {% endif %}
+  </table>
+
+{% elif c == "infra" %}
+  <table>
+    <tr><td style="width:34%"><strong>Home Assistant</strong></td><td>{{ t("doc.version", v=s.ha.version, tz=s.ha.time_zone) }}</td></tr>
+    {% for x in a.server %}<tr><td><strong>{{ x.what }}</strong></td><td>{{ val(x.value) }}</td></tr>{% endfor %}
+    {% if s.remote %}<tr><td><strong>{{ t("doc.remote") }}</strong></td><td>{{ s.remote | join(", ") }}</td></tr>{% endif %}
+  </table>
+  {% if s.addons %}
+  <h3>{{ t("doc.addons") }}</h3>
+  <table>
+    <thead><tr><th>{{ t("doc.name") }}</th><th style="width:22%">{{ t("doc.version_col") }}</th><th style="width:28%">{{ t("doc.status") }}</th></tr></thead>
+    {% for x in s.addons %}<tr><td>{{ x.name }}</td><td>{{ x.version }}</td><td>{{ t("doc.running") if x.running else t("doc.stopped") }}{% if x.outdated %}<span class="tag">{{ t("doc.update") }}</span>{% endif %}</td></tr>{% endfor %}
+  </table>{% endif %}
+  {% if s.integrations %}
+  <h3>{{ t("doc.integrations") }}</h3>
+  <p>{% for name, n in s.integrations %}{{ name }}{% if n > 1 %} ({{ n }}){% endif %}{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
+
+{% elif c == "warnings" %}
+  {% for w in s.warnings %}<div class="notice warn">{{ w }}</div>{% else %}<p>{{ t("doc.no_warnings") }}</p>{% endfor %}
+
+{% elif c == "shutdown" %}
+  {{ steps((a.teardown_sale if role == "sale" else []) or a.teardown_general) }}
+
+{% elif c == "subscriptions" %}
+  {% if a.subscriptions %}<table>
+    <thead><tr>{% for f in ["service", "purpose", "term", "cancel"] %}<th>{{ t("form.subscriptions." ~ f) }}</th>{% endfor %}</tr></thead>
+    {% for x in a.subscriptions %}<tr><td>{{ x.service }}</td><td>{{ x.purpose }}</td><td>{{ val(x.term) }}</td><td>{{ val(x.cancel) }}</td></tr>{% endfor %}
+  </table>{% else %}<p>{{ t("doc.empty") }}</p>{% endif %}
+{% endif %}
+</section>
+{% endfor %}
+<p class="small" style="margin-top:32px">{{ t("doc.footer", d=s.generated) }}</p>
+</body>
+</html>
