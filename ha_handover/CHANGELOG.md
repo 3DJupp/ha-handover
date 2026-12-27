@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1
+
+- Fixed: text in the fields was small enough for iPhones to zoom in when a field is
+  tapped. All fields now have the same, larger text size.
+- Logo without the white box on dark backgrounds.
+- Documentation: options, permissions, limits, help and license.
+- MIT license.
+- English example home and emergency folder.
+
 ## 0.3.0
 
 - The secret filter recognises many more ways to write a password or PIN, for
