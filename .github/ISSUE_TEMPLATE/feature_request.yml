@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest an improvement (English or German)
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Please use invented data only. Issues are public.
+  - type: textarea
+    attributes:
+      label: What is missing?
+      description: Which situation do you have in mind, and who would read the folder?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Idea for a solution

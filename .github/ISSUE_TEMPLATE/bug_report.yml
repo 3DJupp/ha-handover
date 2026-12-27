@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work (English or German)
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not upload real folders, filled-in questionnaires or passwords.** Issues are public.
+        Use invented data and check screenshots and logs for names, addresses and tokens.
+
+        **Bitte keine echten Mappen, ausgefüllten Fragebögen oder Passwörter hochladen.** Issues sind öffentlich.
+  - type: checkboxes
+    attributes:
+      label: Private data
+      options:
+        - label: This report contains no real folder, no password and no other private data.
+          required: true
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version of HA Handover
+      placeholder: 0.3.1
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version of Home Assistant and type of installation
+      placeholder: 2026.12.1, Home Assistant OS, aarch64
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Log
+      description: From the "Log" tab of the app. Remove private data first.
+      render: text

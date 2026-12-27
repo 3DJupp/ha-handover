@@ -1,0 +1,53 @@
+# Questionnaire for the command line. In the app, a form replaces this file.
+# Write only WHERE passwords are, never the passwords. All values are invented.
+
+house:
+  name: Linden House
+  summary: Light switches and heating also work without the server.
+  storage: Folder "House" in the study
+  renew: every six months
+contacts:
+- role: Knows the smart home
+  name: Alex Example
+  phone: 555-0100
+  purpose: Server and automations
+  sale: false
+- role: Electrician
+  name: Northern Light Electric
+  phone: 555-0101
+  purpose: Fuses
+  sale: true
+emergency_steps:
+- Use the light switches as usual.
+- Call Alex Example.
+locations:
+- what: Server
+  where: Storage room, left shelf
+- what: Main water valve
+  where: Basement
+outages:
+- case: Power cut
+  effects: The server starts again by itself afterwards.
+  steps:
+  - Wait 15 minutes.
+controls:
+- where: Living room
+  what: Button for the shutter
+  offline: 'yes'
+access:
+- what: Home Assistant
+  where: Password manager, folder "House"
+server:
+- what: Installation
+  value: Home Assistant OS on a mini PC
+teardown_general:
+- Create a backup.
+- Switch the server off.
+teardown_sale:
+- Reset the Hue Bridge.
+- Delete the manufacturer accounts.
+subscriptions:
+- service: Google Drive
+  purpose: Backups
+  term: monthly
+  cancel: after the last backup
