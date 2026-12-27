@@ -1,7 +1,7 @@
 # HA Handover
 
-1. Start the add-on and select **Open Web UI**. To keep it in the sidebar, switch on
-   **Show in sidebar**.
+1. Start the add-on and open it with the button on its info page. To keep it in the
+   sidebar, switch on **Show in sidebar** there.
 2. Fill in the questionnaire. Only write **where** passwords are stored.
 3. Check rooms, devices and automations. Hide what is private.
 4. Open a preview, read it, then save. HTML and PDF are also stored in
