@@ -19,6 +19,26 @@ FAKE = "not" + "real"
     ("ghp_" + "a1B2c3D4" * 5, "a1B2c3D4"),
     (".".join(["eyJ" + "x" * 20] * 3), "eyJ"),
     ("Matter 3497-011-2332", "3497"),
+    ("Tresorcode 4711", "4711"),
+    ("Haustürcode: 4711", "4711"),
+    ("Zugangscode ist 9931", "9931"),
+    ("Geheimzahl 4711", "4711"),
+    ("Zahlenschloss 4711", "4711"),
+    ("PIN: 123", "123"),
+    ("PIN (Alarm): 1234", "1234"),
+    ("PIN der Zentrale: 1234", "1234"),
+    ("Das Passwort für das WLAN ist Sommer2024", "Sommer"),
+    ("The password for the router is summer2024", "summer"),
+    ("Passwort WLAN: Sommer2024", "Sommer"),
+    ("WLAN-Schlüssel: Sommerwiese99", "Sommer"),
+    ("Netzwerkschlüssel 12345678901234567890", "123456"),
+    ("Wifi key: abcDEF123", "abcDEF"),
+    ("WPA2: abcDEF123", "abcDEF"),
+    ("Recovery key ABCD-EFGH-1234", "ABCD"),
+    ("PW: hallo", "hallo"),
+    ("Passwörter: foo und bar", "foo"),
+    ("passwords: foo", "foo"),
+    ("Login: admin / hallo123", "hallo123"),
 ])
 def test_secrets_are_removed(text, secret):
     s = Scrubber(network=False)
@@ -30,9 +50,33 @@ def test_secrets_are_removed(text, secret):
     "Passwortmanager, Ordner Haus", "Das Passwort ist im Tresor", "0170 1234567", "+49 211 123-456",
     "Eintrag „Router“ im Passwortmanager", "Zigbee2MQTT", "Hauptwasserhahn im Keller", "Zeitcode",
     "sensor.living_room_temperature", "The password is in the safe",
+    "Fehlercode 1234 bedeutet Störung", "Postcode 12345", "QR-Code am Gerät, Seite 12", "PIN 4 am ESP32",
+    "PIN beim Nachbarn, Telefon: 0170 1234567", "PIN beim Nachbarn Telefon: 0170 1234567",
+    "Passwort für den Router: im Tresor", "Passwort im Ordner 3 im Regal", "Backup-Schlüssel: 2. Schublade",
+    "Passwort für das WLAN: 1Password, Ordner Haus", "Schlüssel: beim Nachbarn", "Login: siehe Passwortmanager",
+    "In Kombination mit Szene 1234",
 ])
 def test_locations_and_phone_numbers_stay(text):
     assert Scrubber(network=False)(text) == text
+
+
+@pytest.mark.parametrize("what, where, stays", [
+    ("WLAN-Passwort", "Sommer2024", False),
+    ("PIN Alarmanlage", "4711", False),
+    ("Alarmanlage PIN", "98 76 54", False),
+    ("Backup-Schlüssel (Notfall-Kit)", "ABCD-EFGH-1234", False),
+    ("WLAN-Passwort", "Rückseite des Routers", True),
+    ("WLAN-Passwort", "2. Schublade", True),
+    ("Router-Passwort", "1Password", True),
+    ("PIN Alarmanlage", "Umschlag 2 im Tresor", True),
+    ("Alarmanlage", "0170 1234567", True),
+])
+def test_secret_next_to_its_label_in_another_field(what, where, stays):
+    s = Scrubber(network=False)
+    out = s.tree({"rows": [{"what": what, "where": where}, {"what": what, "value": where}]})["rows"]
+    assert (out[0]["where"] == where) is (out[1]["value"] == where) is stays
+    assert out[0]["what"] == what
+    assert s.hits == (0 if stays else 2)
 
 
 def test_network_addresses():

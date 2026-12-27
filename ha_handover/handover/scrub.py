@@ -3,8 +3,15 @@ from __future__ import annotations
 
 import re
 
-WORDS = (r"password|passwort|passwd|passphrase|passcode|kennwort|pwd|token|secret|credentials?"
-         r"|api[ _-]?key|access[ _-]?key|private[ _-]?key|schlüsselcode")
+WORDS = (r"passwords?|passwort|passwörter|passwd|passphrase|passcode|kennwort|kennwörter|(?<![a-z])pw|pwd|token"
+         r"|secret|credentials?|api[ _-]?key|access[ _-]?key|private[ _-]?key|schlüsselcode")
+# Often followed by a place ("Backup-Schlüssel: im Tresor"), so only values with a digit are removed
+KEYS = (r"(?:wlan|wifi|wi-fi|wpa\d?|netzwerk|network|sicherheits|security|backup|recovery|wiederherstellungs"
+        r"|verschlüsselungs|encryption)[ _-]*(?:schlüssel|key)|(?<![a-z])wpa\d?|zugangsdaten|(?<![a-z])login")
+CODES = (r"(?<![a-z])(?:pin|puk|code)s?|geheimzahl|geheimnummer|zahlenschloss|zahlenkombination|(?<![a-z])kombination"
+         r"|(?:tür|tor|alarm|tresor|safe|garagen|zugangs|zutritts|schloss|sicherheits|entsperr)code")
+MANAGER = r"(?!1password\b)"      # a place, although it looks like a password
+VALUE = MANAGER + r"(?=[^\s,;]*\d)[^\s,;]{4,}"
 
 SECRETS = [
     # JWT, for example Home Assistant long-lived tokens
@@ -21,11 +28,22 @@ SECRETS = [
 LABELLED = re.compile(rf"(?i)((?:{WORDS})[\"'”“]?\s*[:=])\s*(?!\[)\S.*")
 SENTENCE = re.compile(rf"(?i)((?:{WORDS})\s+(?:is|ist|lautet|war|was)\s*:?\s+)(?=\S*[\d!$%&#*])\S+")
 BARE = re.compile(rf"(?i)((?:{WORDS})\s+)(?=[^\s,.;]*\d)[^\s,;]+")
-CODE = re.compile(r"(?i)((?<![a-z])(?:pin|puk|code|türcode|alarmcode)s?(?:\s+(?:is|ist|lautet))?\s*[:=#]?\s*)\d[\d -]{2,}\d")
+KEY = re.compile(rf"(?i)((?:{KEYS})(?:\s+(?:is|ist|lautet))?\s*[:=]?\s*(?:[\w.@-]+\s*/\s*)?){VALUE}")
+CODE = re.compile(rf"(?i)((?:{CODES})(?:\s+(?:is|ist|lautet))?\s*[:=#]?\s*)\d[\d -]{{2,}}\d")
+PIN = re.compile(r"(?i)((?<![a-z])(?:pin|puk)(?:\s+(?:is|ist|lautet))?\s*[:=#]?\s*)\d{3}(?!\d)")
+# A few words in between: "Passwort für das WLAN ist ...", "PIN (Alarm): ..."
+GAP = r"(?![a-zäöüß])[ (][^\n:=.,;]{1,40}?(?:\s*[:=]|\s(?:is|ist|lautet))\s*"
+FAR = re.compile(rf"(?i)((?:{WORDS}|{KEYS}){GAP}){VALUE}")
+# up to 8 digits and nothing after them, so that phone numbers stay
+FAR_CODE = re.compile(rf"(?i)((?:{CODES}){GAP})\d{{3,8}}(?![\d /-]*\d)")
+# A row of the questionnaire: the label is in one field, the value in the next
+LABEL = re.compile(rf"(?i)(?:{WORDS}|{KEYS})(?![a-zäöüß])")
+CODE_LABEL = re.compile(rf"(?i)(?:{CODES})(?![a-zäöüß])")
+PAIRS = (("what", "where"), ("what", "value"))
 PAIRING = re.compile(r"(?<![\d-])(?:\d{4}-\d{3}-\d{4}|\d{3}-\d{2}-\d{3})(?![\d-])")
 
 MAC = re.compile(r"\(?\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b\)?")
-MAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]*\w")
+MAIL = re.compile(r"[\w.+-]{1,64}@[\w-]+\.[\w.-]*\w")
 IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 
 
@@ -81,7 +99,7 @@ class Scrubber:
         gone = self.labels["removed"]
         for rx in SECRETS:
             text = self._sub(rx, gone, text)
-        for rx in (LABELLED, SENTENCE, BARE, CODE):
+        for rx in (LABELLED, SENTENCE, BARE, KEY, CODE, PIN, FAR, FAR_CODE):
             text = self._sub(rx, lambda m: f"{m.group(1).rstrip()} {gone}", text)
         text = self._sub(PAIRING, gone, text)
         if self.network:
@@ -91,10 +109,23 @@ class Scrubber:
             text = rx.sub(lambda _m, label=label: label, text)
         return text
 
+    @staticmethod
+    def _is_secret(label, value) -> bool:
+        """"WLAN-Passwort" next to "Sommer2024". Neither field looks suspicious alone."""
+        if not isinstance(label, str) or not isinstance(value, str):
+            return False
+        return bool(LABEL.search(label) and re.fullmatch(rf"(?i){VALUE}", value)
+                    or CODE_LABEL.search(label) and re.fullmatch(r"\d[\d -]+\d", value))
+
     def tree(self, obj, skip=()):
         """Filters nested data. Keys in `skip` hold internal ids and stay as they are."""
         if isinstance(obj, dict):
-            return {k: v if k in skip else self.tree(v, skip) for k, v in obj.items()}
+            out = {k: v if k in skip else self.tree(v, skip) for k, v in obj.items()}
+            for label, value in PAIRS:
+                if value in out and out[value] == obj[value] and self._is_secret(obj.get(label), obj[value]):
+                    out[value] = self.labels["removed"]
+                    self.hits += 1
+            return out
         if isinstance(obj, (list, tuple)):
             return [self.tree(v, skip) for v in obj]
         return self(obj)

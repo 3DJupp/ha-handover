@@ -48,6 +48,21 @@ def test_hiding():
     assert "Tagebuch" not in [a["name"] for a in everything["automations"]]
 
 
+@pytest.mark.parametrize("review", [{"hidden_devices": [f"{3:032x}"]}, {"hidden_areas": ["wohnzimmer"]}])
+def test_hidden_things_are_not_named_in_automations(review):
+    raw = homes.large()
+    raw["entities"] = [{"id": "x1", "entity_id": "cover.terrasse", "device_id": f"{3:032x}"}]
+    raw["automations"][1]["area_id"] = None
+    raw["automations"][1]["config"]["actions"].append({"action": "cover.stop_cover", "target": {"device_id": f"{3:032x}"}})
+    a = qa.normalize({**homes.ANSWERS, "review": review})
+    html = build(raw, a, "sitter", NOW)["html"]
+    assert "Rollladen abends" in html and "Rollladen Terrasse" not in html
+    assert "ausgeblendet" in html
+    # the review page still has to show what is meant
+    s = build_snapshot(raw, a, DE, NOW, for_review=True)
+    assert "Rollladen Terrasse" in str([x["does"] for x in s["automations"]])
+
+
 def test_backup_and_warnings():
     s = build_snapshot(homes.large(), {}, DE, NOW)
     assert s["backup"]["last"] == "20.12.2026 04:45"        # local time

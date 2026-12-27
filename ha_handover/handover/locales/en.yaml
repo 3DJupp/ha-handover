@@ -106,7 +106,7 @@ action:
   alarm: "changes the alarm system {x}"
   script: "runs the script {x}"
   other: "runs “{x}”"
-target: {unknown_device: "a device that no longer exists", area: "everything in {x}", none: "a device", label: "devices labelled {x}", computed: "a calculated selection"}
+target: {hidden: "a hidden device", unknown_device: "a device that no longer exists", area: "everything in {x}", none: "a device", label: "devices labelled {x}", computed: "a calculated selection"}
 automation:
   blueprint: "Runs from the ready-made template “{x}”."
   blueprint_when: "as defined by the template"

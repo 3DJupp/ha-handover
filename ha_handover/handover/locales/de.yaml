@@ -106,7 +106,7 @@ action:
   alarm: "ändert die Alarmanlage {x}"
   script: "startet das Skript {x}"
   other: "führt „{x}“ aus"
-target: {unknown_device: "ein Gerät, das es nicht mehr gibt", area: "alles in {x}", none: "ein Gerät", label: "Geräte mit dem Label {x}", computed: "eine berechnete Auswahl"}
+target: {hidden: "ein ausgeblendetes Gerät", unknown_device: "ein Gerät, das es nicht mehr gibt", area: "alles in {x}", none: "ein Gerät", label: "Geräte mit dem Label {x}", computed: "eine berechnete Auswahl"}
 automation:
   blueprint: "Läuft über die fertige Vorlage „{x}“."
   blueprint_when: "wie in der Vorlage festgelegt"
