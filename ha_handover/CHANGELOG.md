@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.2
+
+- Fixed: the page for rooms, devices and automations could not be saved in large
+  homes. The message was "Maximum number of form fields 1000 exceeded".
+- Fixed: channels, phases and firewall rules that Home Assistant stores as part of
+  another device were listed as devices of their own.
+- Fixed: computers and phones that UniFi finds in the network were listed as devices.
+- Vehicle identification numbers in names taken from Home Assistant are removed.
+- The folder no longer claims to contain no passwords. It says that passwords do not
+  belong in it.
+- Documentation: the sidebar entry has to be switched on after the installation.
+
 ## 0.3.1
 
 - Fixed: text in the fields was small enough for iPhones to zoom in when a field is

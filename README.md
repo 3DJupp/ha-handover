@@ -29,7 +29,8 @@ The folder says **where** logins are kept, never **what** they are.
 1. Use the button above. Or open **Settings > Apps > Install app**, choose
    **Repositories** in the menu and add `https://github.com/3DJupp/ha-handover`.
    Older versions of Home Assistant say "Add-ons" instead of "Apps".
-2. Install and start **HA Handover**, then open **Handover** in the sidebar.
+2. Install and start **HA Handover**, then select **Open Web UI**. To keep it in the
+   sidebar, switch on **Show in sidebar** on the same page.
 
 This needs Home Assistant OS or a supervised installation, on `amd64` or `aarch64`.
 The first install takes a few minutes because the image is built on your device.
@@ -76,8 +77,11 @@ All pictures show an invented home.
 - Residents become "Resident 1, 2 ..." in names taken from Home Assistant. In the
   sale folder this also applies to the questionnaire, and only contacts marked
   "Show to buyers" appear.
+- Names of people without an entry under **People** in Home Assistant are not
+  recognised. Add them in the questionnaire under "Other names to hide".
 - Text you type yourself keeps names and addresses in the other folders.
-- Automations labelled `private` or `privat` never appear. The labels
+- Automations can reveal private things, such as reminders to take medicine.
+  Automations labelled `private` or `privat` never appear. The labels
   `critical`, `important`, `security` and their German names mark important ones.
 
 ## Good to know

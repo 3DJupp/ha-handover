@@ -162,7 +162,7 @@ doc:
   page: "Page"
   of: "of"
   contents: "Contents"
-  notice: "This folder contains no passwords. It only says where to find them. It was created from Home Assistant and a questionnaire. Please check it before you hand it over."
+  notice: "Passwords do not belong in this folder. It only says where to find them. It was created from Home Assistant and a questionnaire. Please check it before you hand it over."
   storage: "Where this folder is kept"
   renew: "Print again"
   todo: "to be filled in"
@@ -257,7 +257,7 @@ form:
   settings: {title: "Settings", help: ""}
   settings.language: "Language of the folder"
   settings.extra_names: "Other names to hide"
-  settings.extra_names_hint: "Such as nicknames. One name per line."
+  settings.extra_names_hint: "Such as nicknames, or people without an entry under People in Home Assistant. One name per line."
   settings.exclude_words: "Leave out automations"
   settings.exclude_words_hint: "When their name contains one of these words. One word per line."
 

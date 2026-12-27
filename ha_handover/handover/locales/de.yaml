@@ -162,7 +162,7 @@ doc:
   page: "Seite"
   of: "von"
   contents: "Inhalt"
-  notice: "Diese Mappe enthält keine Passwörter. Sie sagt nur, wo sie zu finden sind. Sie wurde aus Home Assistant und einem Fragebogen erzeugt. Bitte vor der Weitergabe prüfen."
+  notice: "In diese Mappe gehören keine Passwörter. Sie sagt nur, wo sie zu finden sind. Sie wurde aus Home Assistant und einem Fragebogen erzeugt. Bitte vor der Weitergabe prüfen."
   storage: "Aufbewahrungsort dieser Mappe"
   renew: "Neu drucken"
   todo: "noch auszufüllen"
@@ -257,7 +257,7 @@ form:
   settings: {title: "Einstellungen", help: ""}
   settings.language: "Sprache der Mappe"
   settings.extra_names: "Weitere Namen ausblenden"
-  settings.extra_names_hint: "Zum Beispiel Spitznamen. Ein Name pro Zeile."
+  settings.extra_names_hint: "Zum Beispiel Spitznamen oder Menschen, die in Home Assistant nicht als Person angelegt sind. Ein Name pro Zeile."
   settings.exclude_words: "Automationen weglassen"
   settings.exclude_words_hint: "Wenn ihr Name eines dieser Wörter enthält. Ein Wort pro Zeile."
 

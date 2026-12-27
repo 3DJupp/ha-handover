@@ -29,7 +29,8 @@ In der Mappe steht, **wo** Zugangsdaten liegen, nie die Zugangsdaten selbst.
 1. Knopf oben benutzen. Oder **Einstellungen > Apps** öffnen, dort im App-Store
    im Menü **Repositories** wählen und `https://github.com/3DJupp/ha-handover`
    eintragen. Ältere Versionen sagen "Add-ons" statt "Apps".
-2. **HA Handover** installieren, starten und in der Seitenleiste **Handover** öffnen.
+2. **HA Handover** installieren, starten und **Benutzeroberfläche öffnen** wählen. Für
+   einen festen Platz dort **In Seitenleiste anzeigen** einschalten.
 
 Nötig ist Home Assistant OS oder eine Supervised-Installation. Die erste
 Installation dauert einige Minuten, weil das Image auf deinem Gerät gebaut wird.
@@ -60,7 +61,8 @@ Beispiele liegen in [`examples/`](examples), etwa die
 - Läuft lokal. Kein Upload, keine Telemetrie, keine Änderungen an Home Assistant.
 - Bewohner werden in Namen aus Home Assistant zu "Bewohner 1, 2 ...". Was du selbst
   eintippst, behält Namen und Adressen, außer in der Mappe für den Verkauf.
-- Automationen mit dem Label `privat` erscheinen nie.
+- Automationen können Privates verraten, zum Beispiel Erinnerungen an Medikamente.
+  Mit dem Label `privat` erscheinen sie nie.
 - "Ohne Server" ist eine Schätzung. Teste Wichtiges, indem du den Server einmal
   ausschaltest.
 

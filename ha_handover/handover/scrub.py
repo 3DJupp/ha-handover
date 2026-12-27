@@ -42,6 +42,8 @@ CODE_LABEL = re.compile(rf"(?i)(?:{CODES})(?![a-zäöüß])")
 PAIRS = (("what", "where"), ("what", "value"))
 PAIRING = re.compile(r"(?<![\d-])(?:\d{4}-\d{3}-\d{4}|\d{3}-\d{2}-\d{3})(?![\d-])")
 
+# Vehicle identification number, some car integrations put it into the device name
+VIN = re.compile(r"(?<![A-Za-z0-9])(?=[A-Z]*\d)(?=\d*[A-Z])(?=(?:[A-Z]*\d){4})[A-HJ-NPR-Z0-9]{17}(?![A-Za-z0-9])")
 MAC = re.compile(r"\(?\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b\)?")
 MAIL = re.compile(r"[\w.+-]{1,64}@[\w-]+\.[\w.-]*\w")
 IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
@@ -53,7 +55,7 @@ class Scrubber:
     people:         names of residents
     anonymous:      one shared label instead of numbered pseudonyms (sale)
     replace_people: False keeps names, for text the user typed on purpose
-    network:        also remove IP, MAC and e-mail addresses
+    network:        also remove IP, MAC and e-mail addresses and vehicle numbers
     labels:         translated replacement texts
     """
 
@@ -103,6 +105,7 @@ class Scrubber:
             text = self._sub(rx, lambda m: f"{m.group(1).rstrip()} {gone}", text)
         text = self._sub(PAIRING, gone, text)
         if self.network:
+            text = self._sub(VIN, gone, text)
             for rx in (MAC, MAIL, IPV4):
                 text = self._sub(rx, self.labels["address"], text)
         for rx, label in self.names:

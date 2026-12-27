@@ -1,6 +1,7 @@
 # HA Handover
 
-1. Start the add-on and open it from the sidebar.
+1. Start the add-on and select **Open Web UI**. To keep it in the sidebar, switch on
+   **Show in sidebar**.
 2. Fill in the questionnaire. Only write **where** passwords are stored.
 3. Check rooms, devices and automations. Hide what is private.
 4. Open a preview, read it, then save. HTML and PDF are also stored in
@@ -11,8 +12,12 @@ in the questionnaire.
 
 **The folder is a snapshot.** Create and print it again after larger changes.
 
-**Labels:** `private` or `privat` keeps an automation out of every folder.
+**Private automations:** some automations reveal more than others should know, such as
+reminders to take medicine. The label `private` or `privat` keeps an automation out of every folder.
 `critical`, `important` or `security` moves it to the top.
+
+**Names:** residents are recognised by their entry under **People**. Add everyone else
+in the questionnaire under "Other names to hide".
 
 **Backups:** your answers are part of the add-on's data and included in Home
 Assistant backups.
@@ -30,7 +35,7 @@ app after a change.
 | Home Assistant API (`homeassistant_api`) | Reads rooms, devices, automations, integrations and backup dates. Home Assistant has no read-only version of this permission. The app only sends read commands. |
 | Supervisor API (`hassio_api`, role `default`) | Reads the names and versions of the installed apps. |
 | Shared folder (`share`, read and write) | Stores finished folders in `/share/ha-handover`. |
-| Ingress | Opens the app inside Home Assistant, which handles the login. The sidebar entry is only visible to administrators. |
+| Ingress | Opens the app inside Home Assistant, which handles the login. Once switched on, the sidebar entry is only visible to administrators. |
 
 The app sends nothing to outside services.
 
@@ -39,6 +44,9 @@ The app sends nothing to outside services.
 - Experimental. Read every folder before you print it or pass it on.
 - The password filter matches patterns and can miss something, for example
   "router password Summer!". Never write a password into the questionnaire.
+- Of the devices UniFi finds in the network, only access points, switches and gateways are
+  listed. Other network integrations may still list computers and phones. Hide them on the
+  review page.
 - Saved folders are not encrypted. Other apps with access to `/share`, such as a
   Samba share, can read them.
 - "Without server" is an estimate. Switch the server off once and test what matters.
