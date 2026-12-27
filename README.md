@@ -29,8 +29,8 @@ The folder says **where** logins are kept, never **what** they are.
 1. Use the button above. Or open **Settings > Apps > Install app**, choose
    **Repositories** in the menu and add `https://github.com/3DJupp/ha-handover`.
    Older versions of Home Assistant say "Add-ons" instead of "Apps".
-2. Install and start **HA Handover**, then select **Open Web UI**. To keep it in the
-   sidebar, switch on **Show in sidebar** on the same page.
+2. Install and start **HA Handover**, then open it with the button on its info page.
+   To keep it in the sidebar, switch on **Show in sidebar** there.
 
 This needs Home Assistant OS or a supervised installation, on `amd64` or `aarch64`.
 The first install takes a few minutes because the image is built on your device.
