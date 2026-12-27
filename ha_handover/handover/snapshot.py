@@ -10,13 +10,15 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
-from .describe import Describer, Namer
+from .describe import Describer, Namer, is_part
 from .i18n import Translator
 
 # Not part of the house: phones, trackers, services that own devices
 NOT_HOUSE = {"mobile_app", "bermuda", "ibeacon", "bluetooth", "hassio", "sun", "backup", "cloud",
              "systemmonitor", "music_assistant", "go2rtc", "hacs", "watchman"}
 NOT_HOUSE_TYPES = {"helper", "system", "virtual", "entity"}
+# These integrations create a device for everything in the network, even computers
+NETWORK = {"unifi"}
 IMPORTANT_LABELS = {"critical", "important", "security", "kritisch", "wichtig", "sicherheit"}
 PRIVATE_LABELS = {"private", "privat"}
 REMOTE_ADDONS = {"cloudflared": "Cloudflare Tunnel", "tailscale": "Tailscale", "wireguard": "WireGuard",
@@ -68,15 +70,21 @@ def _devices(raw, manifests, review, t) -> list[dict]:
     for e in raw.get("entities") or []:
         if e.get("device_id"):
             kinds[e["device_id"]].add(e["entity_id"].split(".")[0])
-    known = {d["id"] for d in raw.get("devices") or []}
+    known = {d["id"]: d for d in raw.get("devices") or []}
     out = []
     for d in raw.get("devices") or []:
-        own = d.get("primary_config_entry") or next(iter(d.get("config_entries") or []), None)
+        if is_part(d, known):
+            continue
+        own = (d.get("primary_config_entry") or d.get("config_entry_id")
+               or next(iter(d.get("config_entries") or []), None))
         domain = entries.get(own)
         m = manifests.get(domain, {})
         if d.get("disabled_by") or d.get("entry_type") == "service" or domain in NOT_HOUSE:
             continue
         if m.get("integration_type") in NOT_HOUSE_TYPES or kinds.get(d["id"]) == {"device_tracker"}:
+            continue
+        # a computer or phone in the network, not the access point or switch itself
+        if domain in NETWORK and "device_tracker" in kinds[d["id"]] and "update" not in kinds[d["id"]]:
             continue
         # channels of one physical device, for example the relays of a Shelly
         if d.get("via_device_id") in known and not d.get("area_id") and m.get("integration_type") == "device":
@@ -96,7 +104,9 @@ def _devices(raw, manifests, review, t) -> list[dict]:
         cls = str(m.get("iot_class"))
         where = "cloud" if cls.startswith("cloud") else "local" if cls.startswith("local") else ""
         label = m.get("name") or (_pretty(domain) if domain else "")
-        maker, model = d.get("manufacturer") or "", d.get("model") or ""
+        parent = known.get(d.get("parent_device_id"))
+        source = parent if parent and not (d.get("manufacturer") or d.get("model")) else d
+        maker, model = source.get("manufacturer") or "", source.get("model") or ""
         if model.lower().startswith(maker.lower()):
             maker = ""
         out.append({"id": d["id"], "area_id": d.get("area_id"), "name": name,

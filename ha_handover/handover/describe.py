@@ -21,6 +21,13 @@ def is_template(value) -> bool:
     return isinstance(value, str) and bool(TEMPLATE.search(value))
 
 
+def is_part(device: dict, devices: dict) -> bool:
+    """True for a channel, a phase or a rule that Home Assistant stores as a child of
+    another device. A child in a room of its own counts as a device."""
+    parent = devices.get(device.get("parent_device_id"))
+    return bool(parent) and device.get("area_id") in (None, parent.get("area_id"))
+
+
 class Namer:
     """Turns entity, device and area ids into the names people know."""
 
@@ -29,6 +36,10 @@ class Namer:
         self.hidden_areas = set(hidden_areas)
         self.hidden_devices = {d["id"] for d in raw.get("devices") or []
                                if d["id"] in hidden_devices or d.get("area_id") in self.hidden_areas}
+        # parts are not on the review page, so they follow their parent
+        by_id = {d["id"]: d for d in raw.get("devices") or []}
+        self.hidden_devices |= {d["id"] for d in by_id.values()
+                                if d.get("parent_device_id") in self.hidden_devices and is_part(d, by_id)}
         self.hidden_entities = {e["entity_id"] for e in raw.get("entities") or []
                                 if e.get("device_id") in self.hidden_devices or e.get("area_id") in self.hidden_areas}
         self.names = {s["entity_id"]: (s.get("attributes") or {}).get("friendly_name")

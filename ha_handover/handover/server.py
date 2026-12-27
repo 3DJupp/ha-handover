@@ -267,7 +267,8 @@ async def delete(request):
 
 def create_app(data: Path, share: Path | None = None, collector=collect, ingress_only=False) -> web.Application:
     app = web.Application(middlewares=[*([only_ingress] if ingress_only else []), errors],
-                          client_max_size=8 * 1024 * 1024)
+                          client_max_size=8 * 1024 * 1024,
+                          client_max_fields=50_000)     # the review page has several fields per device
     app[APP] = Handover(data, share, collector)
     app.add_routes([
         web.get("/", index),
