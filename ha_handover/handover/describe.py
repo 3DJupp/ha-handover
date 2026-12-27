@@ -24,8 +24,13 @@ def is_template(value) -> bool:
 class Namer:
     """Turns entity, device and area ids into the names people know."""
 
-    def __init__(self, raw: dict, t: Translator):
+    def __init__(self, raw: dict, t: Translator, hidden_devices=(), hidden_areas=()):
         self.t = t
+        self.hidden_areas = set(hidden_areas)
+        self.hidden_devices = {d["id"] for d in raw.get("devices") or []
+                               if d["id"] in hidden_devices or d.get("area_id") in self.hidden_areas}
+        self.hidden_entities = {e["entity_id"] for e in raw.get("entities") or []
+                                if e.get("device_id") in self.hidden_devices or e.get("area_id") in self.hidden_areas}
         self.names = {s["entity_id"]: (s.get("attributes") or {}).get("friendly_name")
                       for s in raw.get("states") or []}
         self.registry = {e["id"]: e["entity_id"] for e in raw.get("entities") or [] if e.get("id")}
@@ -52,6 +57,9 @@ class Namer:
                 out.append(self.t("target.computed"))
                 continue
             eid = self.registry.get(eid, eid)
+            if eid in self.hidden_entities:
+                out.append(self.t("target.hidden"))
+                continue
             out.append(self.quote(self.names.get(eid) or str(eid).split(".", 1)[-1].replace("_", " ")))
         return self._join(out) or self.t("target.none")
 
@@ -60,6 +68,8 @@ class Namer:
         for did in as_list(value):
             if is_template(did):
                 out.append(self.t("target.computed"))
+            elif did in self.hidden_devices:
+                out.append(self.t("target.hidden"))
             elif did in self.devices:
                 out.append(self.quote(self.devices[did] or self.t("device")))
             else:
@@ -80,6 +90,7 @@ class Namer:
             out.append(self.device(merged["device_id"]))
         for a in as_list(merged.get("area_id")):
             out.append(self.t("target.computed") if is_template(a)
+                       else self.t("target.hidden") if a in self.hidden_areas
                        else self.t("target.area", x=self.quote(self.areas.get(a, a))))
         for x in as_list(merged.get("label_id")):
             out.append(self.t("target.label", x=self.quote(self.labels.get(x, x))))

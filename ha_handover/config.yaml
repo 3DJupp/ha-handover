@@ -1,5 +1,5 @@
 name: HA Handover
-version: "0.2.0"
+version: "0.3.0"
 slug: ha_handover
 description: Printable handover folder for your smart home, for family, house sitters, buyers or the next administrator. Without passwords.
 url: https://github.com/3DJupp/ha-handover

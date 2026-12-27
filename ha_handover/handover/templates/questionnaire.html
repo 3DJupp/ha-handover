@@ -1,18 +1,30 @@
 {% extends "layout.html" %}
-{% macro field(section, name, kind, value, label) %}
+{# Width of each field in twelfths. Fields that are not listed take the whole line. #}
+{% set width = {
+  "house.storage": 6, "house.renew": 6,
+  "contacts.role": 6, "contacts.name": 6, "contacts.phone": 6, "contacts.purpose": 6,
+  "locations.what": 5, "locations.where": 5, "access.what": 5, "access.where": 5, "server.what": 5, "server.value": 5,
+  "outages.effects": 6, "outages.steps": 6,
+  "controls.where": 3, "controls.what": 4, "controls.offline": 3,
+  "subscriptions.service": 6, "subscriptions.purpose": 6, "subscriptions.term": 6, "subscriptions.cancel": 6,
+  "settings.extra_names": 6, "settings.exclude_words": 6} %}
+{# In these sections the button fits behind the fields. #}
+{% set one_line = ["locations", "access", "server", "controls"] %}
+{% macro field(name, key, kind, value) %}
+{% set label = t("form." ~ key) %}{% set hint = "form." ~ key ~ "_hint" %}
 {% if kind == "check" %}<label><input type="checkbox" name="{{ name }}" {% if value %}checked{% endif %}> {{ label }}</label>
-{% else %}<label>{{ label }}
-{% if kind == "long" %}<textarea name="{{ name }}">
-{{ value }}</textarea>
-{% elif kind == "lines" %}<textarea name="{{ name }}">
-{{ value | join("\n") }}</textarea>
+{% else %}<div class="w{{ width.get(key, 12) }}"><label>{{ label }}
+{% if kind in ("long", "lines") %}<textarea name="{{ name }}"{% if t.has(hint) %} aria-describedby="{{ name }}-hint"{% endif %}>
+{{ value | join("\n") if kind == "lines" else value }}</textarea>
 {% elif kind == "offline" %}<select name="{{ name }}"><option value=""></option>{% for o in offline %}<option value="{{ o }}" {% if o == value %}selected{% endif %}>{{ t("offline." ~ o) }}</option>{% endfor %}</select>
 {% elif kind == "language" %}<select name="{{ name }}"><option value="auto">{{ t("ui.auto_language") }}</option>{% for k, v in languages.items() %}<option value="{{ k }}" {% if k == value %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
-{% else %}<input type="text" name="{{ name }}" value="{{ value }}" autocomplete="off">{% endif %}</label>{% endif %}
+{% else %}<input type="text" name="{{ name }}" value="{{ value }}" autocomplete="off">{% endif %}</label>
+{% if t.has(hint) %}<span class="quiet hint" id="{{ name }}-hint">{{ t(hint) }}</span>{% endif %}</div>{% endif %}
 {% endmacro %}
 {% macro row(section, i, fields, r) %}<div class="row">
-{% for f, kind in fields.items() %}{{ field(section, section ~ "-" ~ i ~ "-" ~ f, kind, r.get(f) or ([] if kind == "lines" else ""), t("form." ~ section ~ "." ~ f)) }}{% endfor %}
-<div><button type="button" data-remove>{{ t("ui.remove") }}</button></div></div>{% endmacro %}
+{% for f, kind in fields.items() if kind != "check" %}{{ field(section ~ "-" ~ i ~ "-" ~ f, section ~ "." ~ f, kind, r.get(f) or ([] if kind == "lines" else "")) }}{% endfor %}
+<div class="{{ "w2 inline" if section in one_line }} foot">{% for f, kind in fields.items() if kind == "check" %}{{ field(section ~ "-" ~ i ~ "-" ~ f, section ~ "." ~ f, kind, r.get(f)) }}{% endfor %}
+<button type="button" data-remove>{{ t("ui.remove") }}</button></div></div>{% endmacro %}
 {% block body %}
 <h1>{{ t("ui.step1") }}</h1>
 <p><strong>{{ t("ui.never_passwords") }}</strong></p>
@@ -22,7 +34,7 @@
 <section class="card"><h2>{{ t("form." ~ section ~ ".title") }}</h2><p class="quiet">{{ t("form." ~ section ~ ".help") }}</p>
 {% if kind == "lines" %}<textarea name="{{ section }}" aria-label="{{ t("form." ~ section ~ ".title") }}">
 {{ a[section] | join("\n") }}</textarea>
-{% elif kind == "fields" %}<div class="row">{% for f, k in fields.items() %}{{ field(section, section ~ "-" ~ f, k, a[section][f], t("form." ~ section ~ "." ~ f)) }}{% endfor %}</div>
+{% elif kind == "fields" %}<div class="row">{% for f, k in fields.items() %}{{ field(section ~ "-" ~ f, section ~ "." ~ f, k, a[section][f]) }}{% endfor %}</div>
 {% else %}<div data-rows>{% for r in a[section] %}{{ row(section, loop.index, fields, r) }}{% endfor %}</div>
 <template>{{ row(section, "NEW", fields, {}) }}</template>
 <button type="button" data-add>{{ t("ui.add") }}</button>{% endif %}
@@ -39,6 +51,8 @@
       const row = card.querySelector("template").content.firstElementChild.cloneNode(true);
       const id = next++;
       row.querySelectorAll("[name]").forEach(x => x.name = x.name.replace("-NEW-", `-${id}-`));
+      row.querySelectorAll("[id]").forEach(x => x.id = x.id.replace("-NEW-", `-${id}-`));
+      row.querySelectorAll("[aria-describedby]").forEach(x => x.setAttribute("aria-describedby", x.getAttribute("aria-describedby").replace("-NEW-", `-${id}-`)));
       rows.append(row); row.querySelector("input,textarea").focus();
     }
   });

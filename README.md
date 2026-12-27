@@ -8,6 +8,8 @@ The folder says **where** logins are kept, never **what** they are.
 
 **Status:** experimental. German and English.
 
+![Start page with the three steps](docs/images/start.png)
+
 ## Install
 
 1. In Home Assistant open **Settings > Add-ons (Apps) > Store**, choose
@@ -42,6 +44,8 @@ YAML required. For Container installations see [Command line](#command-line).
 - Passwords, tokens, keys, PINs and pairing codes are removed from everything,
   the questionnaire included. This is pattern matching and can miss things, so
   look at the preview before you share a folder.
+- Hidden rooms and devices are not named in the generated automation texts either.
+  Descriptions you wrote in Home Assistant are printed as they are.
 - Residents become "Resident 1, 2 ..." in names taken from Home Assistant. In the
   sale folder this also applies to the questionnaire, and only contacts marked
   "Show to buyers" appear.

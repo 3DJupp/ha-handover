@@ -151,7 +151,7 @@ def build_snapshot(raw: dict, answers: dict, t: Translator, now: dt.datetime | N
     tz = _timezone(config.get("time_zone"))
     now = now or dt.datetime.now(tz)
     manifests = {m["domain"]: m for m in raw.get("manifests") or []}
-    namer = Namer(raw, t)
+    namer = Namer(raw, t, hidden["devices"], hidden["areas"])
     describer = Describer(namer, t)
 
     areas = {a["area_id"]: a for a in raw.get("areas") or []}

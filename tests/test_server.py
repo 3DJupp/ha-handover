@@ -39,6 +39,15 @@ async def test_pages(client):
     assert (await client.get("/preview/nope")).status == 404
 
 
+async def test_explanations_stand_below_the_field(client):
+    text = await (await client.get("/questionnaire")).text()
+    ids = re.findall(r'\bid="([^"]+)"', text)
+    assert "house-summary-hint" in ids and len(ids) == len(set(ids))
+    assert set(re.findall(r'aria-describedby="([^"]+)"', text)) <= set(ids)
+    label = re.search(r"<label>([^<]*)<textarea name=\"house-summary\"", text)[1]
+    assert len(label.strip()) < 40
+
+
 async def test_save_unchanged_form_and_reload(client):
     form = fields(await (await client.get("/questionnaire")).text())
     form += [("contacts-1001-name", "Alex & Co"), ("contacts-1001-sale", "on"), ("emergency_steps", "ignored")]

@@ -34,17 +34,18 @@
   .auto ul { margin: 4px 0 0 0; padding-left: 18px; }
   .lbl { color: var(--quiet); font-size: 8.8pt; font-weight: 600; }
   ol.steps li { margin: 4px 0; }
-  .box { border:1.5px solid var(--ink); border-radius:8px; padding:10px 12px; margin: 0 0 12px; break-inside: avoid; }
+  .box { border:1.5px solid var(--ink); border-radius:8px; padding:8px 12px; margin: 0 0 8px; break-inside: avoid; }
   .box h3 { margin-top: 0; }
-  .toc { columns: 2; font-size: 9.5pt; padding-left: 18px; }
-  #glance + .chapter { break-before: page; }
+  .box table, .box .steps { margin-bottom: 0; }
+  .box tr:last-child td { border-bottom: 0; }
+  .toc { columns: 2; font-size: 9pt; line-height: 1.3; margin: 0; padding-left: 18px; }
 </style>
 </head>
 <body>
 <header>
   <h1>Mappe für die Urlaubsvertretung</h1>
   <p class="sub">Haus Lindenweg · Was das Haus von selbst macht und was bei Störungen zu tun ist</p>
-  <div class="meta"><span class="foot">Mappe für die Urlaubsvertretung · Stand 21.12.2026 22:58</span><br>
+  <div class="meta"><span class="foot">Mappe für die Urlaubsvertretung · Stand 27.12.2026 14:10</span><br>
     5 Räume · 12 Geräte · 3 Automationen</div>
   <div class="notice">Diese Mappe enthält keine Passwörter. Sie sagt nur, wo sie zu finden sind. Sie wurde aus Home Assistant und einem Fragebogen erzeugt. Bitte vor der Weitergabe prüfen.
 <br>Aufbewahrungsort dieser Mappe: Ordner „Haus“ im Arbeitszimmer<br>Neu drucken: jedes halbe Jahr  </div>
@@ -62,7 +63,7 @@
   <div class="box"><h3>Wen anrufen?</h3>
 <table>      <tr><td><strong>Kennt das Smarthome</strong><br><span class="small">Server und Automationen</span></td>
       <td>Alex Beispiel<br>0170 0000001</td></tr>      <tr><td><strong>Elektrofirma</strong><br><span class="small">Sicherungen</span></td>
-      <td>Elektro Muster<br>0211 000000</td></tr></table>
+      <td>Elektro Nordlicht<br>0211 000000</td></tr></table>
 </div>
   <div class="box"><h3>Wo steht die Technik?</h3>
 <table><tr><td><strong>Server</strong></td><td>Abstellraum, Regal links</td></tr><tr><td><strong>Hauptwasserhahn</strong></td><td>Keller</td></tr></table>
@@ -143,6 +144,6 @@
 <tr><td>Steckdose Flur</td><td class="small">Shelly Plug S</td><td class="small">Shelly (lokal)</td><td class="small">Ja: am Gerät angeschlossene Wandschalter und die eigene App funktionieren weiter</td></tr>    </table>
 
 </section>
-<p class="small" style="margin-top:32px">Erzeugt mit HA Handover am 21.12.2026 22:58.</p>
+<p class="small" style="margin-top:32px">Erzeugt mit HA Handover am 27.12.2026 14:10.</p>
 </body>
 </html>
