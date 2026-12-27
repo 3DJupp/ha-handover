@@ -218,7 +218,8 @@ doc:
 form:
   house: {title: "Dein Zuhause", help: "Das Wichtigste in Worten, die jeder versteht."}
   house.name: "Name des Zuhauses"
-  house.summary: "Was sollte jeder wissen? Zum Beispiel, was weiter funktioniert, wenn der Server aus ist."
+  house.summary: "Was sollte jeder wissen?"
+  house.summary_hint: "Zum Beispiel, was weiter funktioniert, wenn der Server aus ist."
   house.storage: "Wo liegt die gedruckte Mappe?"
   house.renew: "Wie oft soll sie neu gedruckt werden?"
   contacts: {title: "Kontakte", help: "Wer kann helfen? Mindestens eine Person, die das System kennt."}
@@ -234,7 +235,8 @@ form:
   outages: {title: "Ausfallplan", help: "Was passiert in welchem Fall, und was ist zu tun?"}
   outages.case: "Fall"
   outages.effects: "Was passiert"
-  outages.steps: "Was tun (ein Schritt pro Zeile)"
+  outages.steps: "Was tun"
+  outages.steps_hint: "Ein Schritt pro Zeile."
   controls: {title: "Schalter und Taster", help: "Bedienelemente, die sich nicht von selbst erklären."}
   controls.where: "Wo"
   controls.what: "Was er tut"
@@ -254,8 +256,10 @@ form:
   subscriptions.cancel: "Wann kündigen"
   settings: {title: "Einstellungen", help: ""}
   settings.language: "Sprache der Mappe"
-  settings.extra_names: "Weitere Namen ausblenden, zum Beispiel Spitznamen (einer pro Zeile)"
-  settings.exclude_words: "Automationen weglassen, deren Name das enthält (eins pro Zeile)"
+  settings.extra_names: "Weitere Namen ausblenden"
+  settings.extra_names_hint: "Zum Beispiel Spitznamen. Ein Name pro Zeile."
+  settings.exclude_words: "Automationen weglassen"
+  settings.exclude_words_hint: "Wenn ihr Name eines dieser Wörter enthält. Ein Wort pro Zeile."
 
 suggest:
   loc_server: "Home-Assistant-Server"

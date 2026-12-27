@@ -218,7 +218,8 @@ doc:
 form:
   house: {title: "Your home", help: "The basics, in words that anyone understands."}
   house.name: "Name of the home"
-  house.summary: "What should everyone know? For example what still works when the server is off."
+  house.summary: "What should everyone know?"
+  house.summary_hint: "For example what still works when the server is off."
   house.storage: "Where is the printed folder kept?"
   house.renew: "How often should it be printed again?"
   contacts: {title: "Contacts", help: "Who can help? Include at least one person who knows the system."}
@@ -234,7 +235,8 @@ form:
   outages: {title: "Outage plan", help: "What happens in each case, and what should be done?"}
   outages.case: "Case"
   outages.effects: "What happens"
-  outages.steps: "What to do (one step per line)"
+  outages.steps: "What to do"
+  outages.steps_hint: "One step per line."
   controls: {title: "Switches and buttons", help: "Controls that are not self-explanatory."}
   controls.where: "Where"
   controls.what: "What it does"
@@ -254,8 +256,10 @@ form:
   subscriptions.cancel: "When to cancel"
   settings: {title: "Settings", help: ""}
   settings.language: "Language of the folder"
-  settings.extra_names: "Other names to hide, such as nicknames (one per line)"
-  settings.exclude_words: "Leave out automations whose name contains (one per line)"
+  settings.extra_names: "Other names to hide"
+  settings.extra_names_hint: "Such as nicknames. One name per line."
+  settings.exclude_words: "Leave out automations"
+  settings.exclude_words_hint: "When their name contains one of these words. One word per line."
 
 suggest:
   loc_server: "Home Assistant server"

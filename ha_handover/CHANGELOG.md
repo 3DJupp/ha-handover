@@ -7,6 +7,8 @@
 - It also notices a secret whose label is in the field next to it.
 - Fixed: hidden devices and rooms were still named in the texts of automations.
 - The emergency overview fits on the first page, no more almost empty second page.
+- Questionnaire and review page: fields line up in even rows, labels are short and
+  the explanation stands below the field.
 - Icon and logo.
 
 ## 0.2.0
